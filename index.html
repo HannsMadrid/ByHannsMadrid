@@ -1,9 +1,256 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<title> By Hanns Madrid</title>
-</head> 
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Brave AppImage Builders (ByHannsMadrid) | Hanns Madrid</title>
+  <meta name="description" content="Unofficial self-updating, portable AppImage builders for Brave Browser (Stable, Beta, and Nightly) maintained by Hanns Madrid." />
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #181b24;
+      --surface-hover: #1f2330;
+      --border: #2a2f3d;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #fb542b;
+      --accent-hover: #ff6b47;
+      --beta: #8b5cf6;
+      --nightly: #06b6d4;
+      --code-bg: #0a0c10;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 2rem 1rem;
+    }
+    .container { max-width: 1040px; margin: 0 auto; }
+    header {
+      text-align: center;
+      padding: 2.5rem 1rem 3rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 3rem;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(251, 84, 43, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(251, 84, 43, 0.35);
+      padding: 0.3rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+    }
+    h1 { font-size: 2.5rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 0.75rem; }
+    header p { color: var(--muted); max-width: 680px; margin: 0 auto 1.5rem; font-size: 1.1rem; }
+    .header-links { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+    .header-links a {
+      color: var(--text);
+      text-decoration: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 0.55rem 1.1rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .header-links a:hover { background: var(--surface-hover); border-color: var(--accent); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 3.5rem;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.75rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem; }
+    .card h2 { font-size: 1.35rem; font-weight: 700; }
+    .tag {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 0.2rem 0.6rem;
+      border-radius: 6px;
+    }
+    .tag-stable { background: rgba(251, 84, 43, 0.18); color: var(--accent); }
+    .tag-beta { background: rgba(139, 92, 246, 0.18); color: #a78bfa; }
+    .tag-nightly { background: rgba(6, 182, 212, 0.18); color: #22d3ee; }
+    .card p { color: var(--muted); font-size: 0.95rem; margin-bottom: 1.25rem; }
+
+    .cmd-label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 0.4rem; font-weight: 600; }
+    .cmd-box {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.8rem;
+      color: #e5e7eb;
+      overflow-x: auto;
+      white-space: nowrap;
+      margin-bottom: 0.75rem;
+    }
+    .btn-row { display: flex; gap: 0.6rem; margin-top: 0.5rem; }
+    .btn {
+      flex: 1;
+      text-align: center;
+      padding: 0.6rem 0.9rem;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      transition: all 0.15s;
+    }
+    .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary { background: transparent; color: var(--text); }
+    .btn-secondary:hover { background: var(--surface-hover); }
+
+    .features {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 2rem;
+      margin-bottom: 3rem;
+    }
+    .features h3 { font-size: 1.3rem; margin-bottom: 1.25rem; }
+    .feat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.25rem;
+    }
+    .feat-item h4 { font-size: 1rem; margin-bottom: 0.35rem; color: #fff; }
+    .feat-item p { font-size: 0.9rem; color: var(--muted); }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding-top: 2rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+    footer p { margin-bottom: 0.5rem; }
+    footer a { color: var(--text); text-decoration: underline; }
+  </style>
+</head>
 <body>
-  <h3>helloworld!</h3>
-  </body>
+  <div class="container">
+    <header>
+      <div class="badge">ByHannsMadrid • Unofficial Linux AppImage Suite</div>
+      <h1>Brave Browser AppImage Builders</h1>
+      <p>Portable, self-updating AppImage builders for Brave Stable, Beta, and Nightly on Linux. Built with isolated profile persistence, automatic FUSE setup, and AppArmor sandbox configuration.</p>
+      <div class="header-links">
+        <a href="https://github.com/HannsMadrid" target="_blank" rel="noopener">GitHub (@HannsMadrid)</a>
+        <a href="https://dev-hanns.madrid.im" target="_blank" rel="noopener">dev-hanns.madrid.im</a>
+        <a href="mailto:dev-hanns@madrid.im">dev-hanns@madrid.im</a>
+      </div>
+    </header>
+
+    <section class="grid">
+      <!-- STABLE -->
+      <article class="card">
+        <div>
+          <div class="card-header">
+            <h2>Brave Stable</h2>
+            <span class="tag tag-stable">Recommended</span>
+          </div>
+          <p>Packages the official stable release of Brave Browser into <code>Brave-Stable-ByHannsMadrid</code> for everyday browsing.</p>
+          <div class="cmd-label">One-Line Terminal Build</div>
+          <div class="cmd-box" id="cmd-stable">bash &lt;(curl -s https://raw.githubusercontent.com/HannsMadrid/brave-appimage-builder/main/build-brave-appimage.sh)</div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="copyCmd('cmd-stable', this)">Copy Command</button>
+          <a class="btn btn-secondary" href="https://github.com/HannsMadrid/brave-appimage-builder" target="_blank" rel="noopener">GitHub Repo</a>
+        </div>
+      </article>
+
+      <!-- BETA -->
+      <article class="card">
+        <div>
+          <div class="card-header">
+            <h2>Brave Beta</h2>
+            <span class="tag tag-beta">Preview</span>
+          </div>
+          <p>Packages the upcoming Beta channel into <code>Brave-Beta-ByHannsMadrid</code> with isolated bookmarks and settings.</p>
+          <div class="cmd-label">One-Line Terminal Build</div>
+          <div class="cmd-box" id="cmd-beta">bash &lt;(curl -s https://raw.githubusercontent.com/HannsMadrid/brave-beta-appimage-builder/main/build-brave-beta-appimage.sh)</div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="copyCmd('cmd-beta', this)">Copy Command</button>
+          <a class="btn btn-secondary" href="https://github.com/HannsMadrid/brave-beta-appimage-builder" target="_blank" rel="noopener">GitHub Repo</a>
+        </div>
+      </article>
+
+      <!-- NIGHTLY -->
+      <article class="card">
+        <div>
+          <div class="card-header">
+            <h2>Brave Nightly</h2>
+            <span class="tag tag-nightly">Bleeding Edge</span>
+          </div>
+          <p>Packages daily developer builds into <code>Brave-Nightly-ByHannsMadrid</code> for testing the newest features safely.</p>
+          <div class="cmd-label">One-Line Terminal Build</div>
+          <div class="cmd-box" id="cmd-nightly">bash &lt;(curl -s https://raw.githubusercontent.com/HannsMadrid/brave-nightly-appimage-builder/main/build-brave-nightly-appimage.sh)</div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="copyCmd('cmd-nightly', this)">Copy Command</button>
+          <a class="btn btn-secondary" href="https://github.com/HannsMadrid/brave-nightly-appimage-builder" target="_blank" rel="noopener">GitHub Repo</a>
+        </div>
+      </article>
+    </section>
+
+    <section class="features">
+      <h3>What's Included in Every Builder</h3>
+      <div class="feat-grid">
+        <div class="feat-item">
+          <h4>Portable .config Persistence</h4>
+          <p>Creates a local <code>.config</code> folder next to your AppImage so bookmarks, history, and extensions survive updates and USB transfers.</p>
+        </div>
+        <div class="feat-item">
+          <h4>Auto-FUSE & AppArmor Setup</h4>
+          <p>Automatically installs <code>libfuse2</code> and configures AppArmor user namespace profiles for Ubuntu 24.04+, Debian, Fedora, and Arch.</p>
+        </div>
+        <div class="feat-item">
+          <h4>GUI & CLI Installers</h4>
+          <p>Run the one-line terminal script or launch <code>gui-installer.sh</code> for pop-up progress bars and optional daily systemd background updates.</p>
+        </div>
+        <div class="feat-item">
+          <h4>Side-by-Side Channels</h4>
+          <p>Stable, Beta, and Nightly use separate AppArmor rules, systemd timers, and profile folders so all three can run simultaneously.</p>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <p><strong>Maintained by <a href="https://dev-hanns.madrid.im">Hanns Madrid</a> (ByHannsMadrid)</strong> • <a href="mailto:dev-hanns@madrid.im">dev-hanns@madrid.im</a></p>
+      <p>Disclaimer: This is an unofficial community project and is not affiliated with, endorsed by, or sponsored by Brave Software, Inc. "Brave" and the Brave logo are registered trademarks of Brave Software, Inc. Brave Browser is licensed under MPL 2.0; build scripts are licensed under the MIT License.</p>
+    </footer>
+  </div>
+
+  <script>
+    function copyCmd(elementId, btn) {
+      const text = document.getElementById(elementId).innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        const original = btn.innerText;
+        btn.innerText = "Copied!";
+        setTimeout(() => { btn.innerText = original; }, 1800);
+      });
+    }
+  </script>
+</body>
 </html>
